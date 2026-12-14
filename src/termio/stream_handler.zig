@@ -124,6 +124,7 @@ pub const StreamHandler = struct {
         self.clipboard_write = config.clipboard_write;
         self.clipboard_write_limit = config.clipboard_write_limit;
         self.enquiry_response = config.enquiry_response;
+        self.terminal.flags.deccolm_resize = config.deccolm_resize;
         self.xt_checksum_report = config.xt_checksum_report;
         self.terminal.setDefaultCursorStyle(config.cursor_style);
         self.terminal.setDefaultCursorBlink(config.cursor_blink);
@@ -730,7 +731,7 @@ pub const StreamHandler = struct {
             },
 
             // Force resize back to the window size
-            .enable_mode_3 => {
+            .enable_mode_3 => if (self.terminal.flags.deccolm_resize) {
                 const grid_size = self.size.grid();
                 self.terminal.resize(
                     self.alloc,

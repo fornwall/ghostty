@@ -428,13 +428,13 @@ types:
       Each named instance exposes one bit from the little-endian integer.
       Arithmetic division is used instead of bitwise operations because the
       JavaScript target implements those operations with signed 32-bit values.
-      All values remain exact because the registry occupies only 44 bits,
+      All values remain exact because the registry occupies only 45 bits,
       within JavaScript's 53-bit safe integer range.
     seq:
       - id: raw
         type: u8
         valid:
-          max: 17592186044415
+          max: 35184372088831
     instances:
       disable_keyboard:
         value: (raw / 1) % 2 != 0
@@ -524,6 +524,8 @@ types:
         value: (raw / 4398046511104) % 2 != 0
       win32_input:
         value: (raw / 8796093022208) % 2 != 0
+      no_clear_column_change:
+        value: (raw / 17592186044416) % 2 != 0
 
   tab_stops:
     params:

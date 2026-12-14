@@ -342,7 +342,7 @@ const DerivedConfig = struct {
     window_width: u32,
     title: ?[:0]const u8,
     title_report: bool,
-    vt_window_resize_allowed: bool,
+    xtwinops_resize: bool,
     links: []DerivedConfig.Link,
     link_osc8: bool,
     link_previews: configpkg.LinkPreviews,
@@ -423,7 +423,7 @@ const DerivedConfig = struct {
             .window_width = config.@"window-width",
             .title = config.title,
             .title_report = config.@"title-report",
-            .vt_window_resize_allowed = config.@"vt-window-resize-allowed",
+            .xtwinops_resize = config.@"vt-allowed-window-ops".@"xtwinops-resize",
             .links = links,
             .link_osc8 = config.@"link-osc8",
             .link_previews = config.@"link-previews",
@@ -1985,7 +1985,7 @@ fn resizeWindow(
     self: *Surface,
     size: terminal.StreamAction.ResizeWindow,
 ) !void {
-    if (!self.config.vt_window_resize_allowed) {
+    if (!self.config.xtwinops_resize) {
         log.info("resize_window requested, but disabled via config", .{});
         return;
     }

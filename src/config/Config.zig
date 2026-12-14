@@ -104,6 +104,8 @@ pub const compatibility = std.StaticStringMap(
     // both. The semantics also changed but this is the correct mapping.
     // See: https://github.com/ghostty-org/ghostty/pull/12604
     .{ "copy-on-select", compatCopyOnSelect },
+
+    .{ "vt-window-resize-allowed", compatVtWindowResizeAllowed },
 });
 
 /// Set Ghostty's graphical user interface language to a language other than the
@@ -3079,22 +3081,24 @@ keybind: Keybinds = .{},
 /// need KAM, you don't need it.
 @"vt-kam-allowed": bool = false,
 
-/// If true, allows the running program to resize the window using the
-/// xterm `CSI 8 ; rows ; columns t` escape sequence. If a parameter is zero
-/// or omitted, the current size of that dimension is kept. Sizes smaller
-/// than 40 columns by 10 rows are raised to that size so that a program
-/// can't shrink the window to hide its output.
+/// A comma-separated list of window operations the running program may
+/// perform. All are disabled by default, since even a program running on
+/// a remote machine can request them.
 ///
-/// The request is ignored if the terminal is in a split, in a window with
-/// multiple tabs, or the quick terminal, or if the window manager controls
-/// the window size, such as when it is fullscreen, maximized, or tiled.
-/// Sizes larger than the screen are clamped to the screen.
+///   * `deccolm-resize` - Allow DECCOLM (DEC mode 3) to resize the terminal
+///     grid to 80 or 132 columns after the program enables DEC mode 40.
+///     Even without resizing, DECCOLM resets the margins and homes the
+///     cursor. It also clears the screen unless DEC mode 95 is set.
 ///
-/// This is disabled by default because it lets any program, including one
-/// running on a remote machine, change the size of your window.
+///   * `xtwinops-resize` - Allow `CSI 8 ; rows ; columns t` to resize the
+///     window. Zero or omitted dimensions keep their current size. The
+///     size is limited to at least 40 columns by 10 rows and at most the
+///     screen size. Requests are ignored in splits, multi-tab windows,
+///     the quick terminal, and when the window manager controls the size,
+///     such as when fullscreen, maximized, or tiled.
 ///
-/// Available since: 1.4.0
-@"vt-window-resize-allowed": bool = false,
+/// Available since: 1.5.0
+@"vt-allowed-window-ops": VtAllowedWindowOps = .{},
 
 /// Enables or disables checksum reporting (DECRQCRA, `CSI Pi ; Pg ; Pt ;
 /// Pl ; Pb ; Pr * y`). This escape sequence allows the running program to
@@ -5072,6 +5076,18 @@ pub fn parseManuallyHook(
     );
 
     // If we didn't find a special case, continue parsing normally
+    return true;
+}
+
+fn compatVtWindowResizeAllowed(
+    self: *Config,
+    _: Allocator,
+    _: []const u8,
+    value: ?[]const u8,
+) bool {
+    const v = value orelse "t";
+    self.@"vt-allowed-window-ops".@"xtwinops-resize" =
+        v.len > 0 and (cli.args.parseBool(v) catch return false);
     return true;
 }
 
@@ -8978,6 +8994,11 @@ pub const ShellIntegrationFeatures = packed struct {
     path: bool = true,
 };
 
+pub const VtAllowedWindowOps = packed struct {
+    @"deccolm-resize": bool = false,
+    @"xtwinops-resize": bool = false,
+};
+
 /// See vt-xt-checksum-extension
 pub const XtChecksumExtension = packed struct {
     negate: bool = true,
@@ -11321,6 +11342,19 @@ test "clipboard write limit" {
     try testing.expectEqual(
         std.math.maxInt(usize),
         cfg.@"clipboard-write-limit-bytes".value,
+    );
+}
+
+test "compatibility: vt-window-resize-allowed only enables xtwinops-resize" {
+    const testing = std.testing;
+    var cfg = try Config.default(testing.allocator);
+    defer cfg.deinit();
+
+    var it: TestIterator = .{ .data = &.{"--vt-window-resize-allowed=true"} };
+    try cfg.loadIter(testing.allocator, &it);
+    try testing.expectEqual(
+        VtAllowedWindowOps{ .@"xtwinops-resize" = true },
+        cfg.@"vt-allowed-window-ops",
     );
 }
 

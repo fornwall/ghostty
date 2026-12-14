@@ -69,6 +69,7 @@ extern "C" {
 #define GHOSTTY_MODE_KEYPAD_KEYS      (ghostty_mode_new(66, false))  /**< Application keypad */
 #define GHOSTTY_MODE_BACKARROW_KEY_MODE (ghostty_mode_new(67, false))  /**< Backarrow key mode (DECBKM) */
 #define GHOSTTY_MODE_ENABLE_LEFT_AND_RIGHT_MARGIN (ghostty_mode_new(69, false)) /**< Left/right margin mode */
+#define GHOSTTY_MODE_NO_CLEAR_COLUMN_CHANGE (ghostty_mode_new(95, false)) /**< No clearing on column change (DECNCSM) */
 #define GHOSTTY_MODE_MOUSE_EVENT_NORMAL (ghostty_mode_new(1000, false)) /**< Normal mouse tracking */
 #define GHOSTTY_MODE_MOUSE_EVENT_BUTTON (ghostty_mode_new(1002, false)) /**< Button-event mouse tracking */
 #define GHOSTTY_MODE_MOUSE_EVENT_ANY  (ghostty_mode_new(1003, false)) /**< Any-event mouse tracking */

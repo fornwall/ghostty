@@ -424,6 +424,7 @@ const entries: []const ModeEntry = &.{
     // event, and resets it when it exits.
     // See https://github.com/microsoft/terminal/blob/main/doc/specs/%234999%20-%20Improved%20keyboard%20handling%20in%20Conpty.md
     .{ .name = "win32_input", .value = 9001 },
+    .{ .name = "no_clear_column_change", .value = 95 }, // DECNCSM
 };
 
 test {
