@@ -69,6 +69,9 @@ pub const Handler = struct {
     /// inject text into the input stream of the foreground process.
     title_report: bool = false,
 
+    /// Whether DECCOLM may resize the grid when DEC mode 40 is set.
+    deccolm_resize: bool = true,
+
     /// Whether DECRQCRA may report the checksum of an area of the screen,
     /// and XTCHECKSUM may change how it's calculated. This is disabled by
     /// default because a program can checksum one cell at a time and so
@@ -2145,6 +2148,7 @@ pub const Handler = struct {
             .@"132_column" => try self.terminal.deccolm(
                 self.terminal.screens.active.alloc,
                 if (enabled) .@"132_cols" else .@"80_cols",
+                self.deccolm_resize,
             ),
 
             // Handled above

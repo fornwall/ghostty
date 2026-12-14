@@ -55,6 +55,9 @@ pub const StreamHandler = struct {
     /// (OSC 5522) write transaction; exceeding it aborts with EFBIG.
     clipboard_write_limit: usize,
 
+    /// Whether DECCOLM may resize the grid when DEC mode 40 is set.
+    deccolm_resize: bool,
+
     /// Whether DECRQCRA may report the checksum of an area of the screen,
     /// and XTCHECKSUM may change how it's calculated.
     xt_checksum_report: bool,
@@ -124,6 +127,7 @@ pub const StreamHandler = struct {
         self.clipboard_write = config.clipboard_write;
         self.clipboard_write_limit = config.clipboard_write_limit;
         self.enquiry_response = config.enquiry_response;
+        self.deccolm_resize = config.deccolm_resize;
         self.xt_checksum_report = config.xt_checksum_report;
         self.terminal.setDefaultCursorStyle(config.cursor_style);
         self.terminal.setDefaultCursorBlink(config.cursor_blink);
@@ -730,7 +734,7 @@ pub const StreamHandler = struct {
             },
 
             // Force resize back to the window size
-            .enable_mode_3 => {
+            .enable_mode_3 => if (self.deccolm_resize) {
                 const grid_size = self.size.grid();
                 self.terminal.resize(
                     self.alloc,
@@ -746,6 +750,7 @@ pub const StreamHandler = struct {
             .@"132_column" => try self.terminal.deccolm(
                 self.alloc,
                 if (enabled) .@"132_cols" else .@"80_cols",
+                self.deccolm_resize,
             ),
 
             // We need to start a timer to prevent the emulator being hung

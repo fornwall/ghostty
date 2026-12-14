@@ -4920,35 +4920,30 @@ pub const DeccolmMode = enum(u1) {
     @"132_cols" = 1,
 };
 
-/// DECCOLM changes the terminal width between 80 and 132 columns. This
-/// function call will do NOTHING unless `setDeccolmSupported` has been
-/// called with "true".
-///
-/// This breaks the expectation around modern terminals that they resize
-/// with the window. This will fix the grid at either 80 or 132 columns.
-/// The rows will continue to be variable.
-pub fn deccolm(self: *Terminal, alloc: Allocator, mode: DeccolmMode) !void {
-    // If DEC mode 40 isn't enabled, then this is ignored. We also make
-    // sure that we don't have deccolm set because we want to fully ignore
-    // set mode.
+/// DECCOLM selects 80 or 132 columns when DEC mode 40 is set.
+pub fn deccolm(
+    self: *Terminal,
+    alloc: Allocator,
+    mode: DeccolmMode,
+    allow_resize: bool,
+) !void {
     if (!self.modes.get(.enable_mode_3)) {
         self.modes.set(.@"132_column", false);
         return;
     }
 
-    // Enable it
     self.modes.set(.@"132_column", mode == .@"132_cols");
 
-    // Resize to the requested size
-    try self.resize(alloc, .{
-        .cols = switch (mode) {
-            .@"132_cols" => 132,
-            .@"80_cols" => 80,
-        },
-        .rows = self.rows,
-    });
+    const cols: size.CellCountInt = switch (mode) {
+        .@"132_cols" => 132,
+        .@"80_cols" => 80,
+    };
+    if (allow_resize and self.cols != cols) {
+        try self.resize(alloc, .{ .cols = cols, .rows = self.rows });
+    } else {
+        self.resetScrollingRegion();
+    }
 
-    // Erase our display and move our cursor.
     self.eraseDisplay(.complete, false);
     self.setCursorPos(1, 1);
 }
@@ -5157,12 +5152,15 @@ pub fn resize(
     self.cols = opts.cols;
     self.rows = opts.rows;
 
-    // Reset the scrolling region
+    self.resetScrollingRegion();
+}
+
+fn resetScrollingRegion(self: *Terminal) void {
     self.scrolling_region = .{
         .top = 0,
-        .bottom = opts.rows - 1,
+        .bottom = self.rows - 1,
         .left = 0,
-        .right = opts.cols - 1,
+        .right = self.cols - 1,
     };
 }
 
@@ -19377,7 +19375,7 @@ test "Terminal: DECCOLM without DEC mode 40" {
     defer t.deinit(alloc);
 
     t.modes.set(.@"132_column", true);
-    try t.deccolm(alloc, .@"132_cols");
+    try t.deccolm(alloc, .@"132_cols", true);
     try testing.expectEqual(@as(usize, 5), t.cols);
     try testing.expectEqual(@as(usize, 5), t.rows);
     try testing.expect(!t.modes.get(.@"132_column"));
@@ -19390,7 +19388,7 @@ test "Terminal: DECCOLM unset" {
     defer t.deinit(alloc);
 
     t.modes.set(.enable_mode_3, true);
-    try t.deccolm(alloc, .@"80_cols");
+    try t.deccolm(alloc, .@"80_cols", true);
     try testing.expectEqual(@as(usize, 80), t.cols);
     try testing.expectEqual(@as(usize, 5), t.rows);
 }
@@ -19405,7 +19403,7 @@ test "Terminal: DECCOLM resets pending wrap" {
     try testing.expect(t.screens.active.cursor.pending_wrap);
 
     t.modes.set(.enable_mode_3, true);
-    try t.deccolm(alloc, .@"80_cols");
+    try t.deccolm(alloc, .@"80_cols", true);
     try testing.expectEqual(@as(usize, 80), t.cols);
     try testing.expectEqual(@as(usize, 5), t.rows);
     try testing.expect(!t.screens.active.cursor.pending_wrap);
@@ -19423,7 +19421,7 @@ test "Terminal: DECCOLM preserves SGR bg" {
         .b = 0,
     } });
     t.modes.set(.enable_mode_3, true);
-    try t.deccolm(alloc, .@"80_cols");
+    try t.deccolm(alloc, .@"80_cols", true);
 
     {
         const list_cell = t.screens.active.pages.getCell(.{ .active = .{ .x = 0, .y = 0 } }).?;
@@ -19447,7 +19445,7 @@ test "Terminal: DECCOLM resets scroll region" {
     t.setLeftAndRightMargin(3, 5);
 
     t.modes.set(.enable_mode_3, true);
-    try t.deccolm(alloc, .@"80_cols");
+    try t.deccolm(alloc, .@"80_cols", true);
 
     try testing.expect(t.modes.get(.enable_left_and_right_margin));
     try testing.expectEqual(@as(usize, 0), t.scrolling_region.top);

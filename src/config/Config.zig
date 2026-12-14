@@ -3079,11 +3079,17 @@ keybind: Keybinds = .{},
 /// need KAM, you don't need it.
 @"vt-kam-allowed": bool = false,
 
-/// If true, allows the running program to resize the window using the
-/// xterm `CSI 8 ; rows ; columns t` escape sequence. If a parameter is zero
-/// or omitted, the current size of that dimension is kept. Sizes smaller
-/// than 40 columns by 10 rows are raised to that size so that a program
-/// can't shrink the window to hide its output.
+/// If true, allows the running program to resize the terminal grid with
+/// DECCOLM (DEC mode 3) or the window with the xterm escape sequence
+/// `CSI 8 ; rows ; columns t`.
+///
+/// DECCOLM switches between 80 and 132 columns when DEC mode 40 is set.
+/// With this option disabled, DECCOLM still clears the screen, resets
+/// the margins, and homes the cursor.
+///
+/// For `CSI 8 t`, a zero or omitted parameter keeps the current size of
+/// that dimension. Sizes smaller than 40 columns by 10 rows are raised to
+/// that size so that a program can't shrink the window to hide its output.
 ///
 /// The request is ignored if the terminal is in a split, in a window with
 /// multiple tabs, or the quick terminal, or if the window manager controls
@@ -3093,7 +3099,7 @@ keybind: Keybinds = .{},
 /// This is disabled by default because it lets any program, including one
 /// running on a remote machine, change the size of your window.
 ///
-/// Available since: 1.4.0
+/// Available since: 1.4.0 (1.5.0 for DECCOLM)
 @"vt-window-resize-allowed": bool = false,
 
 /// Enables or disables checksum reporting (DECRQCRA, `CSI Pi ; Pg ; Pt ;
