@@ -190,10 +190,11 @@
       url = "https://deps.files.ghostty.org/wayland-protocols-258d8f88f2c8c25a830c6316f87d23ce1a0f12d9.tar.gz";
       hash = "sha256-93X0dLoCgQcJzjBCBS9YHb4fPVa3wC2lixXcxoLuBtM=";
     };
-    "N-V-__8AAP5JWgCGP_AD0teWpa4krRvE9VPZzvviGdbmN4jI" = fetchzip {
+    "N-V-__8AAMBfXQC30Ogw7X5AsMn78sQrD6Pdw3z64NRLlOSD" = fetchZigGit {
       name = "wuffs";
-      url = "https://deps.files.ghostty.org/wuffs-7411f488fe2e2c205c3d3b3d28638b7356522930.tar.gz";
-      hash = "sha256-sOuwt3R6xG7oqXaA66QGUjFHrEjGnTXjwYs6rSRb+7I=";
+      url = "https://github.com/google/wuffs-mirror-release-c.git";
+      rev = "04a296e3ba98e00bcf0476f23a996e409eddc5c6";
+      hash = "sha256-vceDhaj7Swq9lA23w6SsAEwiK4gtZ7Cu/bnCOtaHDRg=";
     };
     "z2d-0.13.2-j5P_HkkVFAAtOSQPRTS7wbZLbYs7oETRn7nUKSUwDjM_" = fetchzip {
       name = "z2d";

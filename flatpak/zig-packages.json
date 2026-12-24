@@ -186,10 +186,10 @@
     "sha256": "5cedcadde81b75e60f23e5e83b5dd2b8eb4efb9f8f79bd7a347d148aeb0530f8"
   },
   {
-    "type": "archive",
-    "url": "https://deps.files.ghostty.org/wuffs-7411f488fe2e2c205c3d3b3d28638b7356522930.tar.gz",
-    "dest": "vendor/p/N-V-__8AAP5JWgCGP_AD0teWpa4krRvE9VPZzvviGdbmN4jI",
-    "sha256": "17877d346f7988651d6c62e45b2e3b05c86809a6442c5e34612374b2a9719a1c"
+    "type": "git",
+    "url": "https://github.com/google/wuffs-mirror-release-c.git",
+    "commit": "04a296e3ba98e00bcf0476f23a996e409eddc5c6",
+    "dest": "vendor/p/N-V-__8AAMBfXQC30Ogw7X5AsMn78sQrD6Pdw3z64NRLlOSD"
   },
   {
     "type": "archive",

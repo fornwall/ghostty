@@ -54,10 +54,10 @@
     {
       "name": "wuffs",
       "kind": "zig-package",
-      "version": "0.4.0-alpha.10",
-      "commit": "7411f488fe2e2c205c3d3b3d28638b7356522930",
-      "url": "https://deps.files.ghostty.org/wuffs-7411f488fe2e2c205c3d3b3d28638b7356522930.tar.gz",
-      "hash": "N-V-__8AAP5JWgCGP_AD0teWpa4krRvE9VPZzvviGdbmN4jI",
+      "version": "0.4.0-alpha.13",
+      "commit": "04a296e3ba98e00bcf0476f23a996e409eddc5c6",
+      "url": "git+https://github.com/google/wuffs-mirror-release-c.git#04a296e3ba98e00bcf0476f23a996e409eddc5c6",
+      "hash": "N-V-__8AAMBfXQC30Ogw7X5AsMn78sQrD6Pdw3z64NRLlOSD",
       "license": "Apache-2.0 OR MIT",
       "use": "linked"
     }
